@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    shell: sh
 jobs:
   build:
     name: Build and validate Android APK
@@ -21,7 +24,7 @@ jobs:
         run: |
           set -eu
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.4.1.stable"
           mkdir -p "$TEMPLATE_DIR" "$HOME/.config/godot"
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
@@ -40,6 +43,7 @@ jobs:
           export/android/force_system_user = false
           export/android/timestamping_authority_url = ""
           EOF
+          echo "::notice::java_sdk_path=/usr/lib/jvm/java-17-openjdk-amd64"
       - name: Validate Godot project and scripts
         run: |
           godot --version
@@ -52,16 +56,29 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/DeadZoneSurvival.apk
+          set +e
+          godot --headless --path . --export-debug "Android" build/SpiderSurvival.apk > /tmp/export.log 2>&1
+          status=$?
+          if [ $status -ne 0 ]; then
+            echo "::error::godot exit=$status"
+            PAYLOAD="$(gzip -c /tmp/export.log | base64 -w 0)"
+            echo "$PAYLOAD" | fold -w 800 | while IFS= read -r chunk; do
+              echo "::error::B64:$chunk"
+            done
+            tail -n 6 /tmp/export.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            exit 1
+          fi
       - name: Validate APK archive
         run: |
-          test -s build/DeadZoneSurvival.apk
-          unzip -t build/DeadZoneSurvival.apk
-          if command -v aapt >/dev/null 2>&1; then aapt dump badging build/DeadZoneSurvival.apk; fi
+          test -s build/SpiderSurvival.apk
+          unzip -t build/SpiderSurvival.apk
+          if command -v aapt >/dev/null 2>&1; then aapt dump badging build/SpiderSurvival.apk; fi
       - name: Upload APK only after successful validation
         uses: actions/upload-artifact@v4
         with:
-          name: DeadZoneSurvival-APK
-          path: build/DeadZoneSurvival.apk
+          name: SpiderSurvival-APK
+          path: build/SpiderSurvival.apk
           if-no-files-found: error
           retention-days: 14

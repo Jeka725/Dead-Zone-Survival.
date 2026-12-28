@@ -1,23 +1,49 @@
-# Dead Zone: Survival
+# Паучок — карабканье и плетение (Godot 4)
 
-A fully offline low-poly 3D survival prototype for Android, built with Godot 4. The environment is generated procedurally so the first build stays compact and does not need a network connection.
+Пиксельная игра для Android/браузера в духе **Webbed**: маленький паук карабкается
+по стенам и потолку, раскачивается на паутине, оплетает мир и ловит светлячков.
+Сделана на **Godot 4** (2D, пиксельный рендер, совместимый GL-рендер для мобилок).
 
-## Gameplay in this prototype
-- First-person movement and touch look controls
-- Procedural pine forest, fog, an abandoned checkpoint and salvage yard
-- Mutants that approach the player; use sprint and dash to escape
-- Resource pickups: wood, stone, scrap and food
-- Inventory, food healing, medkits and a simple crafting recipe
-- Local save/load stored on the device
-- Mobile GL Compatibility renderer; no internet permission
+> Предыдущий 3D-прототип выживания удалён — на его место поставлена эта игра.
 
-## Controls
-- Touch: drag on the left side to move; drag on the right side to look
-- DASH: quick escape; COLLECT: pick up nearby supplies
-- BAG: inventory; CRAFT: create a medkit; EAT: restore health; SAVE: save locally
-- Desktop: WASD, mouse look (right-click to capture), E collect, I inventory, C craft, H eat/use medkit, F5 save, Shift dash
+## Управление
+- **Телефон:** левая половина экрана — джойстик (движение и лазание по поверхности);
+  нажми на правую половину, чтобы выпустить паутину к точке (удерживай — наматывать ближе).
+- **Компьютер:** WASD/стрелки — движение, мышь — паутина (зажми = наматывать),
+  `Пробел` — отцепиться/прыжок, `R` — респаун.
 
-## Build
-Push to the main branch or manually run Actions → Android APK. The workflow checks script parsing and runtime startup, exports an ARM64 Android APK, validates the archive, and uploads the APK only if all checks pass.
+## Механики
+- **Лазание** по полу/стенам/потолку (цепляется, если вести в сторону поверхности).
+- **Паутина:** нажатие в правой части → паук прикрепляется и раскачивается как маятник;
+  удержание наматывает ближе.
+- **Плетение:** за ползущим пауком остаётся след паутины.
+- **Добыча:** ловля светлячков со счётом.
 
-This is an early playable prototype, not a finished commercial game. Models are procedural primitives; detailed character animation, sound, additional locations, and real-device performance testing remain future work.
+## Структура
+- `project.godot` — настройки проекта (2D, пиксельный рендер, ландшафтная ориентация)
+- `main.tscn` — сцена: `Game` → `World`, `Player`, `UI`
+- `scripts/` — `game.gd` (ввод, камера, уровень), `player.gd` (физика лазания/паутины),
+  `world.gd` (отрисовка мира), `ui.gd` (HUD и стартовый экран)
+- `sprites/` — пиксельные текстуры (паук, плитки земли/травы, жук, светлячок)
+- `export_presets.cfg` — пресет сборки Android
+- `.github/workflows/android.yml` — сборка APK через GitHub Actions
+
+## Как собрать и запустить
+### На компьютере (редактор Godot)
+1. Открой `project.godot` в Godot 4.4+.
+2. Нажми ▶ «Запустить».
+
+### APK для телефона (GitHub Actions)
+1. Залей изменения в ветку `main` (или запусти вручную: Actions → Android APK → Run workflow).
+2. В разделе Artifacts скачается `SpiderSurvival-APK` — это готовый `.apk`.
+3. Перенеси `.apk` на телефон и установи (разреши установку из неизвестных источников).
+
+### Быстрая проверка без редактора
+```
+godot --headless --editor --quit        # проверка парсинга скриптов
+godot --headless --path . --quit-after 2
+```
+
+## План
+Ранний, но рабочий симулятор. Дальше можно добавить: врагов-насекомых, уровни,
+звук, сохранение оплетённых паутин, анимацию ног паука, тайлы-карту уровня.
