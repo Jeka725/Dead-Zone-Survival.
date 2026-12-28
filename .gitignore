@@ -1,0 +1,9 @@
+# Godot 4 editor cache
+.godot/
+
+# Android build output
+build/
+
+# OS / editor files
+.DS_Store
+*.tmp
