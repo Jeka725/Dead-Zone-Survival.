@@ -56,20 +56,18 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
+          echo "::notice::jvm=$(ls /usr/lib/jvm 2>/dev/null | tr '\n' ' ')"
+          echo "::notice::buildtools=$(ls /usr/lib/android-sdk/build-tools 2>/dev/null | tr '\n' ' ')"
+          echo "::notice::templates_count=$(ls "$HOME/.local/share/godot/export_templates/4.4.1.stable" 2>/dev/null | wc -l)"
+          echo "::notice::editor_settings=$(head -c 300 "$HOME/.config/godot/editor_settings-4.4.tres" 2>/dev/null | tr '\n' '|')"
           set +e
           godot --headless --path . --export-debug "Android" build/SpiderSurvival.apk > /tmp/export.log 2>&1
           status=$?
           echo "exit_status=$status log_lines=$(wc -l < /tmp/export.log)"
-          echo "---- export log tail ----"
-          tail -60 /tmp/export.log
           if [ $status -ne 0 ]; then
-            echo "::error::godot exit status=$status, log lines=$(wc -l < /tmp/export.log)"
-            tail -8 /tmp/export.log | while IFS= read -r line; do
-              [ -n "$line" ] && echo "::error::${line:0:180}"
-            done
-            dmesg 2>/dev/null | grep -i "killed\|oom" | tail -3 | while IFS= read -r line; do
-              echo "::error::${line:0:180}"
-            done || true
+            PAYLOAD="$(gzip -c /tmp/export.log | base64 -w 0)"
+            echo "::error::godot exit=$status LOG_B64:${PAYLOAD:0:900}"
+            if [ ${#PAYLOAD} -gt 900 ]; then echo "::warning::LOG_B64_CONT:${PAYLOAD:900:900}"; fi
             exit 1
           fi
       - name: Validate APK archive
