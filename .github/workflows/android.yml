@@ -59,12 +59,17 @@ jobs:
           set +e
           godot --headless --path . --export-debug "Android" build/SpiderSurvival.apk > /tmp/export.log 2>&1
           status=$?
+          echo "exit_status=$status log_lines=$(wc -l < /tmp/export.log)"
           echo "---- export log tail ----"
           tail -60 /tmp/export.log
           if [ $status -ne 0 ]; then
-            grep -iE "error|failed|invalid|cannot|couldn|not found|unable" /tmp/export.log | head -15 | while IFS= read -r line; do
-              echo "::error::${line:0:200}"
+            echo "::error::godot exit status=$status, log lines=$(wc -l < /tmp/export.log)"
+            tail -8 /tmp/export.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::${line:0:180}"
             done
+            dmesg 2>/dev/null | grep -i "killed\|oom" | tail -3 | while IFS= read -r line; do
+              echo "::error::${line:0:180}"
+            done || true
             exit 1
           fi
       - name: Validate APK archive
