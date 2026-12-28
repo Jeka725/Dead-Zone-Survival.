@@ -21,3 +21,7 @@ A fully offline low-poly 3D survival prototype for Android, built with Godot 4. 
 Push to the main branch or manually run Actions → Android APK. The workflow checks script parsing and runtime startup, exports an ARM64 Android APK, validates the archive, and uploads the APK only if all checks pass.
 
 This is an early playable prototype, not a finished commercial game. Models are procedural primitives; detailed character animation, sound, additional locations, and real-device performance testing remain future work.
+
+## Web game: Паучок (pixel climbing / web-swing simulator, in the spirit of Webbed)
+
+A separate, self-contained HTML5/Canvas game lives in the [`web/`](web/) folder. It needs no build step and runs in any phone or desktop browser (open `web/index.html`). Controls, mechanics, and how to put it on a phone are described in [`web/README.md`](web/README.md).
